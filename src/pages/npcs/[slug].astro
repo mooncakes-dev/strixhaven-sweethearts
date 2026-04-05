@@ -1,0 +1,323 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import FloatingParticles from "../../components/FloatingParticles.astro";
+import StarChain from "../../components/StarChain.astro";
+import DossierCard from "../../components/DossierCard.astro";
+import NpcInfoTab from "../../components/NpcInfoTab.astro";
+import NpcRelationshipsTab from "../../components/NpcRelationshipsTab.astro";
+
+type ObservedDynamic = {
+  name: string;
+  slug?: string;
+  friendship?: number;
+  flirting?: number;
+  notes?: string;
+};
+
+type NpcEntry = {
+  name: string;
+  role: string;
+  tags: string[];
+  quote: string;
+  bio: string;
+  sessions: { slug: string; title: string; date: string }[];
+  notes: string;
+  imageSrc?: string;
+  relationship: { friendship: number; flirting: number };
+  observedDynamics?: ObservedDynamic[];
+};
+
+export function getStaticPaths() {
+  const npcs: Record<string, NpcEntry> = {
+    "elara-moonwhisper": {
+      name: "Elara Moonwhisper",
+      role: "Court Mage",
+      tags: ["Ally", "Magic User", "Mysterious"],
+      quote: "She has kind eyes and a very suspicious smile.",
+      bio: `First encountered at the Moonlit Market during the autumn festival. Elara presented herself as a traveling scholar, though her familiarity with the Royal Archives suggests otherwise. She is always composed — too composed — and has a habit of knowing things she shouldn't.\n\nShe offered to help translate the inscription on the silver locket without being asked. At the time I thought it was coincidence. I no longer think that.`,
+      sessions: [
+        {
+          slug: "session-4",
+          title: "Session 4 — The Moonlit Market",
+          date: "2024-03-15",
+        },
+        {
+          slug: "session-7",
+          title: "Session 7 — The Arcane Gala",
+          date: "2024-04-02",
+        },
+        {
+          slug: "session-9",
+          title: "Session 9 — Whispers in the Hall",
+          date: "2024-04-18",
+        },
+      ],
+      notes: `Something about her smile feels like she already knows how things end. She keeps glancing at the chancellor's office. And she knew my name before I told her — I am almost certain of it now.\n\nI should ask her about the locket again. Carefully.`,
+      relationship: { friendship: 3, flirting: 2 },
+      observedDynamics: [
+        {
+          name: "Chancellor Voss",
+          slug: "chancellor-voss",
+          friendship: 1,
+          flirting: 0,
+          notes: `Elara watches him constantly but never speaks to him directly. Professional tension — or something older?`,
+        },
+        {
+          name: "Mira Ashveil",
+          slug: "mira-ashveil",
+          friendship: 4,
+          flirting: 1,
+          notes: `They clearly know each other well — shared glances, unfinished sentences. Old friends, possibly more.`,
+        },
+        {
+          name: "The Archivist",
+          friendship: 2,
+          flirting: 0,
+          notes: `Elara defers to him on matters of ancient texts, but she does not fully trust him.`,
+        },
+      ],
+    },
+  };
+
+  return Object.entries(npcs).map(([slug, data]) => ({
+    params: { slug },
+    props: { npc: data },
+  }));
+}
+
+const { slug } = Astro.params;
+const { npc } = Astro.props as { npc: NpcEntry };
+---
+
+<Layout title={`${npc.name} — Strixhaven Sweethearts Diary`}>
+  <FloatingParticles />
+  <StarChain />
+
+  <div class="dossier-page">
+    <div class="portrait-panel" transition:name={`npc-photo-${slug}`}>
+      {
+        npc.imageSrc ? (
+          <img
+            class="portrait-img"
+            src={npc.imageSrc}
+            alt={`Portrait of ${npc.name}`}
+          />
+        ) : (
+          <div class="portrait-placeholder">
+            <div class="portrait-silhouette" />
+            <span class="portrait-placeholder-label">Art coming soon</span>
+          </div>
+        )
+      }
+      <div class="portrait-frame-corner portrait-frame-corner--tl"></div>
+      <div class="portrait-frame-corner portrait-frame-corner--tr"></div>
+      <div class="portrait-frame-corner portrait-frame-corner--bl"></div>
+      <div class="portrait-frame-corner portrait-frame-corner--br"></div>
+    </div>
+
+    <DossierCard
+      name={npc.name}
+      role={npc.role}
+      tags={npc.tags}
+      slug={slug}
+      imageSrc={npc.imageSrc}
+    >
+      <NpcInfoTab
+        slot="info"
+        bio={npc.bio}
+        sessions={npc.sessions}
+        notes={npc.notes}
+      />
+      <NpcRelationshipsTab
+        slot="rel"
+        friendship={npc.relationship.friendship}
+        flirting={npc.relationship.flirting}
+        observedDynamics={npc.observedDynamics}
+      />
+    </DossierCard>
+  </div>
+</Layout>
+
+<script>
+  import anime from "animejs";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    anime({
+      targets: ".portrait-panel",
+      opacity: [0, 1],
+      translateX: [-24, 0],
+      duration: 800,
+      easing: "easeOutExpo",
+      delay: 100,
+    });
+
+    anime({
+      targets: ".dossier-panel",
+      opacity: [0, 1],
+      translateY: [20, 0],
+      duration: 800,
+      easing: "easeOutExpo",
+      delay: 250,
+    });
+
+    anime({
+      targets: ".tab-strip",
+      opacity: [0, 1],
+      translateX: [10, 0],
+      duration: 600,
+      easing: "easeOutExpo",
+      delay: 450,
+    });
+
+    anime({
+      targets: "#panel-info .dossier-section",
+      opacity: [0, 1],
+      translateY: [12, 0],
+      duration: 600,
+      easing: "easeOutExpo",
+      delay: anime.stagger(80, { start: 400 }),
+    });
+  });
+</script>
+
+<style>
+  .dossier-page {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: clamp(200px, 30vw, 380px) 1fr;
+    min-height: 100vh;
+    padding: 130px calc(var(--space-8) + 48px) var(--space-12) var(--space-8);
+    gap: var(--space-8);
+    align-items: start;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    .dossier-page {
+      grid-template-columns: 1fr;
+      padding: 110px var(--space-4) var(--space-12);
+      justify-items: center;
+    }
+
+    .portrait-panel {
+      display: none;
+    }
+  }
+
+  .portrait-panel {
+    position: sticky;
+    top: 130px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow:
+      0 8px 40px rgba(0, 0, 0, 0.25),
+      0 2px 8px rgba(0, 0, 0, 0.15);
+    aspect-ratio: 2 / 3;
+    background: linear-gradient(160deg, #e8d5c4 0%, #cdadab 45%, #a37e84 100%);
+  }
+
+  .portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .portrait-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: var(--space-6);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .portrait-silhouette {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 62%;
+    height: 85%;
+    background: rgba(131, 104, 113, 0.2);
+    border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  }
+
+  .portrait-silhouette::before {
+    content: "";
+    position: absolute;
+    top: -18%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42%;
+    aspect-ratio: 1;
+    background: rgba(131, 104, 113, 0.28);
+    border-radius: 50%;
+  }
+
+  .portrait-placeholder-label {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .portrait-frame-corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .portrait-frame-corner::before,
+  .portrait-frame-corner::after {
+    content: "";
+    position: absolute;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .portrait-frame-corner::before {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+  }
+  .portrait-frame-corner::after {
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 100%;
+  }
+
+  .portrait-frame-corner--tl {
+    top: 10px;
+    left: 10px;
+  }
+  .portrait-frame-corner--tr {
+    top: 10px;
+    right: 10px;
+    transform: scaleX(-1);
+  }
+  .portrait-frame-corner--bl {
+    bottom: 10px;
+    left: 10px;
+    transform: scaleY(-1);
+  }
+  .portrait-frame-corner--br {
+    bottom: 10px;
+    right: 10px;
+    transform: scale(-1, -1);
+  }
+</style>

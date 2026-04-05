@@ -1,0 +1,356 @@
+---
+const FRIENDSHIP_LABELS = [
+  "—",
+  "Acquaintance",
+  "Familiar",
+  "Friend",
+  "Trusted Friend",
+  "Confidant",
+];
+const FLIRTING_LABELS = [
+  "—",
+  "Noticed",
+  "Intrigued",
+  "Flustered",
+  "Smitten",
+  "Head over Heels",
+];
+
+interface RelationshipChange {
+  npcName: string;
+  npcSlug?: string;
+  friendshipBefore?: number;
+  friendshipAfter?: number;
+  flirtingBefore?: number;
+  flirtingAfter?: number;
+  note?: string;
+}
+
+interface Props {
+  changes: RelationshipChange[];
+}
+
+const { changes } = Astro.props;
+---
+
+<div class="sidebar-card">
+  <div class="card-corner card-corner--tl"></div>
+  <div class="card-corner card-corner--tr"></div>
+  <div class="card-corner card-corner--bl"></div>
+  <div class="card-corner card-corner--br"></div>
+
+  <h3 class="sidebar-card__heading">
+    <span class="heading-glyph">✦</span> Relationship Changes
+  </h3>
+
+  {
+    changes.length > 0 ? (
+      <ul class="item-list">
+        {changes.map((c) => {
+          const fAfter = c.friendshipAfter ?? 0;
+          const rAfter = c.flirtingAfter ?? 0;
+          const fDelta = fAfter - (c.friendshipBefore ?? 0);
+          const rDelta = rAfter - (c.flirtingBefore ?? 0);
+          const showF = c.friendshipAfter !== undefined;
+          const showR = c.flirtingAfter !== undefined;
+          return (
+            <li>
+              <details class="item-details">
+                <summary class="item-summary">
+                  <span class="item-name">
+                    {c.npcSlug ? (
+                      <a
+                        href={`/npcs/${c.npcSlug}`}
+                        class="item-link"
+                        onclick="event.stopPropagation()"
+                      >
+                        {c.npcName}
+                      </a>
+                    ) : (
+                      c.npcName
+                    )}
+                  </span>
+                  <div class="change-meters">
+                    {showF && (
+                      <span class="meter-row">
+                        <span class="meter-icons">
+                          {Array.from({ length: 5 }, (_, i) => (
+                            <span
+                              class={`m-star ${i < fAfter ? "m-star--on" : "m-star--off"}`}
+                            >
+                              {i < fAfter ? "★" : "☆"}
+                            </span>
+                          ))}
+                        </span>
+                        {fDelta !== 0 && (
+                          <span
+                            class={`delta ${fDelta > 0 ? "delta--up" : "delta--down"}`}
+                          >
+                            {fDelta > 0 ? `+${fDelta}` : String(fDelta)}
+                          </span>
+                        )}
+                      </span>
+                    )}
+                    {showR && (
+                      <span class="meter-row">
+                        <span class="meter-icons">
+                          {Array.from({ length: 5 }, (_, i) => (
+                            <span
+                              class={`m-heart ${i < rAfter ? "m-heart--on" : "m-heart--off"}`}
+                            >
+                              {i < rAfter ? "♥" : "♡"}
+                            </span>
+                          ))}
+                        </span>
+                        {rDelta !== 0 && (
+                          <span
+                            class={`delta ${rDelta > 0 ? "delta--up" : "delta--down"}`}
+                          >
+                            {rDelta > 0 ? `+${rDelta}` : String(rDelta)}
+                          </span>
+                        )}
+                      </span>
+                    )}
+                  </div>
+                  {c.note && (
+                    <span class="item-chevron" aria-hidden="true">
+                      ›
+                    </span>
+                  )}
+                </summary>
+                {c.note && (
+                  <div class="change-note-wrap">
+                    <div class="change-labels">
+                      {showF && (
+                        <span class="change-label">
+                          {FRIENDSHIP_LABELS[fAfter]}
+                        </span>
+                      )}
+                      {showR && (
+                        <span class="change-label change-label--heart">
+                          {FLIRTING_LABELS[rAfter]}
+                        </span>
+                      )}
+                    </div>
+                    <p class="item-notes">{c.note}</p>
+                  </div>
+                )}
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="card-empty">No relationship changes this session.</p>
+    )
+  }
+</div>
+
+<style>
+  .sidebar-card {
+    position: relative;
+    background: linear-gradient(158deg, #ffffff 0%, #fdfaf8 55%, #faf4f0 100%);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--clr-border);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-5) var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .sidebar-card__heading {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    font-style: italic;
+    color: var(--clr-accent);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .heading-glyph {
+    font-size: var(--text-xs);
+    color: var(--clr-gold);
+    font-style: normal;
+  }
+
+  .item-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .item-details {
+    border-radius: var(--radius-sm);
+    background: rgba(205, 173, 171, 0.08);
+    border: 1px solid transparent;
+    overflow: hidden;
+    transition:
+      background var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .item-details[open] {
+    background: rgba(205, 173, 171, 0.14);
+    border-color: var(--clr-border);
+  }
+
+  .item-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .item-summary::-webkit-details-marker {
+    display: none;
+  }
+  .item-summary::marker {
+    display: none;
+  }
+  .item-summary:hover {
+    background: rgba(205, 173, 171, 0.1);
+  }
+
+  .item-name {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--clr-text-secondary);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-link {
+    color: var(--clr-accent);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .item-link:hover {
+    color: var(--clr-old-lavender);
+    text-decoration: underline;
+  }
+
+  /* ── Meters ──────────────────────────────────── */
+  .change-meters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex-shrink: 0;
+  }
+
+  .meter-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .meter-icons {
+    display: flex;
+    gap: 2px;
+  }
+
+  .m-star,
+  .m-heart {
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .m-star--on {
+    color: var(--clr-gold);
+  }
+  .m-star--off {
+    color: rgba(201, 169, 110, 0.2);
+  }
+  .m-heart--on {
+    color: var(--clr-mountbatten-pink);
+  }
+  .m-heart--off {
+    color: rgba(163, 126, 132, 0.2);
+  }
+
+  .delta {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+
+  .delta--up {
+    background: rgba(120, 160, 120, 0.15);
+    color: #4a7a4a;
+    border: 1px solid rgba(120, 160, 120, 0.3);
+  }
+  .delta--down {
+    background: rgba(180, 100, 100, 0.12);
+    color: #8a4444;
+    border: 1px solid rgba(180, 100, 100, 0.25);
+  }
+
+  /* ── Chevron ─────────────────────────────────── */
+  .item-chevron {
+    font-size: var(--text-base);
+    color: var(--clr-text-muted);
+    flex-shrink: 0;
+    display: inline-block;
+    transition: transform var(--transition-base);
+  }
+
+  .item-details[open] .item-chevron {
+    transform: rotate(90deg);
+  }
+
+  /* ── Note section ────────────────────────────── */
+  .change-note-wrap {
+    padding: 0 var(--space-3) var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .change-labels {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .change-label {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-style: italic;
+    color: var(--clr-gold);
+    letter-spacing: 0.04em;
+  }
+
+  .change-label--heart {
+    color: var(--clr-mountbatten-pink);
+  }
+
+  .item-notes {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--clr-text-secondary);
+    line-height: 1.75;
+    opacity: 0.85;
+  }
+
+  .card-empty {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--clr-text-muted);
+    opacity: 0.75;
+  }
+</style>

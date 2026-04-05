@@ -1,0 +1,146 @@
+---
+interface Props {
+  sessionNumber: number;
+  title: string;
+  date: string;
+  inGameDate?: string;
+  notes: string;
+}
+
+const { sessionNumber, title, date, inGameDate, notes } = Astro.props;
+const formattedDate = new Date(date).toLocaleDateString("en-US", {
+  weekday: "long",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const paragraphs = notes.split("\n\n").filter(Boolean);
+---
+
+<div class="notes-panel">
+  <a href="/sessions" class="notes-back">← Session Log</a>
+
+  <header class="notes-header">
+    <span class="notes-session-label">Session {sessionNumber}</span>
+    <h1 class="notes-title">{title}</h1>
+    <div class="notes-meta">
+      <time class="notes-date" datetime={date}>{formattedDate}</time>
+      {
+        inGameDate && (
+          <span class="notes-ingame-date">In-game: {inGameDate}</span>
+        )
+      }
+    </div>
+  </header>
+
+  <div class="ornament-divider">
+    <span class="ornament-divider__line"></span>
+    <span class="ornament-divider__glyph">✦</span>
+    <span class="ornament-divider__line"></span>
+  </div>
+
+  <div class="notes-body">
+    {
+      paragraphs.map((paragraph, i) => (
+        <p class={`notes-paragraph${i === 0 ? " notes-paragraph--first" : ""}`}>
+          {paragraph}
+        </p>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .notes-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .notes-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--clr-text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    align-self: flex-start;
+    text-decoration: none;
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .notes-back:hover {
+    color: var(--clr-accent);
+    transform: translateX(-3px);
+  }
+
+  .notes-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .notes-session-label {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+  }
+
+  .notes-title {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--clr-text-primary);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+  }
+
+  .notes-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .notes-date {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--clr-text-muted);
+  }
+
+  .notes-ingame-date {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    color: var(--clr-text-muted);
+    letter-spacing: 0.06em;
+    opacity: 0.75;
+  }
+
+  .notes-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .notes-paragraph {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--clr-text-secondary);
+    text-indent: 1.5em;
+  }
+
+  .notes-paragraph--first {
+    text-indent: 0;
+  }
+</style>

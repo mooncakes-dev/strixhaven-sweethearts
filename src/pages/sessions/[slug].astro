@@ -1,0 +1,595 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import FloatingParticles from "../../components/FloatingParticles.astro";
+import StarChain from "../../components/StarChain.astro";
+import SessionNotesPanel from "../../components/SessionNotesPanel.astro";
+import SessionNotableNpcs from "../../components/SessionNotableNpcs.astro";
+import SessionLocations from "../../components/SessionLocations.astro";
+import SessionLoot from "../../components/SessionLoot.astro";
+import SessionRelationshipChanges from "../../components/SessionRelationshipChanges.astro";
+
+// ── Types ────────────────────────────────────────────────────────────────────
+interface NpcRef {
+  name: string;
+  slug?: string;
+  notes?: string;
+}
+interface LocationEntry {
+  name: string;
+  type?: string;
+  description?: string;
+}
+interface LootEntry {
+  name: string;
+  quantity?: number;
+  type?: string;
+  notes?: string;
+}
+interface RelChange {
+  npcName: string;
+  npcSlug?: string;
+  friendshipBefore?: number;
+  friendshipAfter?: number;
+  flirtingBefore?: number;
+  flirtingAfter?: number;
+  note?: string;
+}
+interface SessionEntry {
+  slug: string;
+  sessionNumber: number;
+  title: string;
+  date: string;
+  inGameDate?: string;
+  notes: string;
+  npcs: NpcRef[];
+  locations: LocationEntry[];
+  loot: LootEntry[];
+  relationshipChanges: RelChange[];
+}
+
+interface Props {
+  session: SessionEntry;
+  prev: SessionEntry | null;
+  next: SessionEntry | null;
+}
+
+// ── Static paths + data (self-contained — getStaticPaths runs in isolation) ──
+export function getStaticPaths() {
+  const sessions: SessionEntry[] = [
+    {
+      slug: "session-1",
+      sessionNumber: 1,
+      title: "A Strange Beginning",
+      date: "2024-01-12",
+      inGameDate: "1st of Frost, Year 421",
+      notes: `Strixhaven was not what I expected. The carriages arrived before dawn, and the great gate was already open — like the school had been waiting for us.
+
+Orientation lasted most of the day. There were speeches. There were pamphlets. There was a very long line for enrollment that wound through three courtyards and back again. By the time I found my room, the candles had burned low and someone had rearranged my luggage.
+
+Not unpacked. Rearranged. As if someone had gone through each bag with great care and then put everything back in a different, slightly more inconvenient order. My notes were gone — the ones I had taken on the carriage ride. I checked everywhere.
+
+Someone at this school took my notes before I had written anything worth stealing. I am choosing to take that as a compliment.`,
+      npcs: [],
+      locations: [
+        {
+          name: "Strixhaven Main Gate",
+          type: "Landmark",
+          description:
+            "The grand entrance to campus. Ancient stonework, open before dawn on arrival day.",
+        },
+        {
+          name: "Enrollment Courtyard",
+          type: "Campus",
+          description:
+            "Three courtyards wound together into one long queue. It took most of the afternoon.",
+        },
+      ],
+      loot: [],
+      relationshipChanges: [],
+    },
+    {
+      slug: "session-2",
+      sessionNumber: 2,
+      title: "A Mysterious Invitation",
+      date: "2024-01-26",
+      inGameDate: "8th of Frost, Year 421",
+      notes: `The letter was there when I woke up. Not slipped under the door — placed on the desk as if it had always been there, as if the room had grown it overnight.
+
+The seal was unfamiliar: a crescent moon over an open book, pressed in dark wax. The paper smelled of citrus and something older, something I could not name but that made me think of libraries locked after hours.
+
+It said: Come to the Silvern Hall at the second bell. Tell no one. Bring nothing.
+
+I told no one. I brought my notes.`,
+      npcs: [
+        {
+          name: "Unknown Sender",
+          notes:
+            "Identity unknown. The seal: a crescent moon over an open book in dark wax.",
+        },
+      ],
+      locations: [
+        {
+          name: "Silvern Hall",
+          type: "Campus",
+          description:
+            "A hall not found on any map. East wing, past the glasshouse, second corridor left.",
+        },
+      ],
+      loot: [],
+      relationshipChanges: [],
+    },
+    {
+      slug: "session-3",
+      sessionNumber: 3,
+      title: "The Forbidden Library",
+      date: "2024-02-09",
+      inGameDate: "15th of Frost, Year 421",
+      notes: `The official story: we were returning overdue books to the Biblioplex annex on the fourth floor.
+
+The unofficial story is that we should not have been on the fourth floor, the annex does not appear in the school's official floor plan, and what we found there was not a collection of overdue books.
+
+It was a room that smelled of cedar and decades of unopened air. Shelves floor to ceiling, titles in at least four languages, three of which I do not recognise. In the centre: a reading table. On it, a single open volume.
+
+We did not touch it. We almost touched it. We left quickly and agreed not to talk about it, which is why I am writing it down immediately.`,
+      npcs: [],
+      locations: [
+        {
+          name: "Biblioplex Annex — Fourth Floor",
+          type: "Restricted",
+          description:
+            "Not on official maps. Cedar smell, unlabelled shelves, one open book on the centre table.",
+        },
+      ],
+      loot: [
+        {
+          name: "Scrap of Parchment",
+          type: "Document",
+          notes:
+            "Found tucked into the annex doorframe. Partial text in an unknown hand.",
+        },
+      ],
+      relationshipChanges: [],
+    },
+    {
+      slug: "session-4",
+      sessionNumber: 4,
+      title: "The Moonlit Market",
+      date: "2024-03-15",
+      inGameDate: "3rd of Thaw, Year 421",
+      notes: `The autumn festival brought the Moonlit Market to the East Quad — vendors who appear only once a year, selling things that are not precisely illegal but that the faculty pretends not to notice.
+
+I found her at the locket stall. She was already looking at the silver one with the engraving I could not quite read from where I stood. When I got closer she looked up, and the expression on her face was one I did not know how to catalogue.
+
+She said the locket had been calling to her since the market opened. I said that sounded like a problem. She laughed like I had said the right thing.
+
+I bought the locket. I do not know why. The engraving reads: for the one who finds this when they are ready. I told her that and she looked at me for a long moment and said nothing at all.
+
+Her name is Elara.`,
+      npcs: [
+        {
+          name: "Elara Moonwhisper",
+          slug: "elara-moonwhisper",
+          notes:
+            "Met at the Moonlit Market locket stall. Warm, perceptive, and quiet in a way that invites honesty.",
+        },
+      ],
+      locations: [
+        {
+          name: "East Quad — Moonlit Market",
+          type: "Festival",
+          description:
+            "Annual autumn market. Vendors appear once a year. Faculty looks the other way.",
+        },
+        {
+          name: "Locket Stall",
+          type: "Vendor",
+          description:
+            "Small stall near the east hedge. Silver and bronze work — some pieces seemed to have opinions about their new owners.",
+        },
+      ],
+      loot: [
+        {
+          name: "Silver Locket",
+          type: "Keepsake",
+          notes:
+            'Engraved: "for the one who finds this when they are ready." Small, warm to the touch, somehow already familiar.',
+        },
+      ],
+      relationshipChanges: [
+        {
+          npcName: "Elara Moonwhisper",
+          npcSlug: "elara-moonwhisper",
+          friendshipBefore: 0,
+          friendshipAfter: 1,
+          note: "A chance meeting at the market locket stall. She laughed at the right moment and I have not forgotten it.",
+        },
+      ],
+    },
+    {
+      slug: "session-5",
+      sessionNumber: 5,
+      title: "Consequences",
+      date: "2024-03-29",
+      inGameDate: "10th of Thaw, Year 421",
+      notes: `Everything from last week had follow-through. I suppose I should have expected that. Things that happen at the Moonlit Market do not stay at the Moonlit Market — they follow you to lectures and appear in corridors and wait.
+
+The Chancellor's letter arrived on Tuesday. It was politely worded, which made it worse. She has a gift for making a warning sound like an invitation to reconsider your choices at a leisurely pace. The subtext was clear: we know you were on the fourth floor.
+
+We were not given consequences. We were given awareness. That is somehow more uncomfortable.
+
+Elara found me in the library on Thursday. She asked if I was alright. I said I was. She said she had heard about the letter. I asked who told her. She smiled and did not answer and asked if I wanted company while I studied.
+
+I said yes.`,
+      npcs: [
+        {
+          name: "Elara Moonwhisper",
+          slug: "elara-moonwhisper",
+          notes:
+            "Found me in the library. Offered company without making it a question.",
+        },
+        {
+          name: "The Chancellor",
+          notes:
+            "Sent a politely-worded letter on Tuesday. The subtext was clear.",
+        },
+      ],
+      locations: [
+        {
+          name: "Biblioplex — Main Floor",
+          type: "Campus",
+          description:
+            "Where Elara found me on Thursday. Quieter than expected for a weeknight.",
+        },
+      ],
+      loot: [],
+      relationshipChanges: [
+        {
+          npcName: "Elara Moonwhisper",
+          npcSlug: "elara-moonwhisper",
+          friendshipBefore: 1,
+          friendshipAfter: 2,
+          note: "She sought me out in the library. She did not have to. She stayed.",
+        },
+      ],
+    },
+  ];
+
+  return sessions.map((session, i) => ({
+    params: { slug: session.slug },
+    props: {
+      session,
+      prev: i > 0 ? sessions[i - 1] : null,
+      next: i < sessions.length - 1 ? sessions[i + 1] : null,
+    } satisfies Props,
+  }));
+}
+
+const { session, prev, next } = Astro.props;
+const pageLeft = session.sessionNumber * 2 - 1;
+const pageRight = session.sessionNumber * 2;
+---
+
+<Layout title={`${session.title} — Strixhaven Sweethearts Diary`}>
+  <FloatingParticles />
+  <StarChain />
+
+  <div class="session-detail-page">
+    <div
+      class="notebook"
+      transition:name="session-notebook"
+      style="opacity:0"
+      aria-label={`Session ${session.sessionNumber}: ${session.title}`}
+    >
+      <div class="notebook-pages">
+        <div class="notebook-page notebook-page--left">
+          <div class="page-content">
+            <SessionNotesPanel
+              sessionNumber={session.sessionNumber}
+              title={session.title}
+              date={session.date}
+              inGameDate={session.inGameDate}
+              notes={session.notes}
+            />
+          </div>
+          <span class="page-number">{pageLeft}</span>
+        </div>
+
+        <div class="notebook-spine" aria-hidden="true">
+          <div class="spine-rings">
+            {Array.from({ length: 9 }, () => <div class="spine-ring" />)}
+          </div>
+        </div>
+
+        <div class="notebook-page notebook-page--right">
+          <div class="page-content page-content--sidebar">
+            <SessionNotableNpcs npcs={session.npcs} />
+            <SessionLocations locations={session.locations} />
+            <SessionLoot loot={session.loot} />
+            <SessionRelationshipChanges changes={session.relationshipChanges} />
+          </div>
+          <span class="page-number">{pageRight}</span>
+        </div>
+      </div>
+
+      <div class="notebook-nav">
+        {
+          prev ? (
+            <a href={`/sessions/${prev.slug}`} class="nav-btn nav-btn--prev">
+              ← {prev.title}
+            </a>
+          ) : (
+            <span class="nav-btn nav-btn--prev nav-btn--disabled">
+              ← Previous
+            </span>
+          )
+        }
+        <a href="/sessions" class="nav-center">Session Log</a>
+        {
+          next ? (
+            <a href={`/sessions/${next.slug}`} class="nav-btn nav-btn--next">
+              {next.title} →
+            </a>
+          ) : (
+            <span class="nav-btn nav-btn--next nav-btn--disabled">Next →</span>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import anime from "animejs";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    anime({
+      targets: ".notebook",
+      opacity: [0, 1],
+      translateY: [20, 0],
+      duration: 800,
+      easing: "easeOutExpo",
+      delay: 160,
+    });
+  });
+</script>
+
+<style>
+  .session-detail-page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 80px var(--space-8) var(--space-10);
+  }
+
+  .notebook {
+    width: 100%;
+    max-width: 1100px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 560px;
+    max-height: calc(100vh - 160px);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow:
+      0 28px 72px rgba(0, 0, 0, 0.22),
+      0 6px 20px rgba(0, 0, 0, 0.12),
+      0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  .notebook-pages {
+    display: grid;
+    grid-template-columns: 1fr 20px 1fr;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .notebook-page {
+    position: relative;
+    padding: var(--space-8) var(--space-8) var(--space-10);
+    overflow-y: auto;
+    background: linear-gradient(170deg, #ffffff 0%, #fdfaf8 55%, #faf4f0 100%);
+    scrollbar-width: thin;
+    scrollbar-color: var(--clr-accent-soft) transparent;
+  }
+
+  .notebook-page::-webkit-scrollbar {
+    width: 3px;
+  }
+  .notebook-page::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .notebook-page::-webkit-scrollbar-thumb {
+    background: var(--clr-accent-soft);
+    border-radius: var(--radius-full);
+  }
+
+  .notebook-page--left {
+    box-shadow: inset -10px 0 22px -6px rgba(0, 0, 0, 0.1);
+  }
+
+  .notebook-page--right {
+    box-shadow: inset 10px 0 22px -6px rgba(0, 0, 0, 0.1);
+  }
+
+  .page-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-content--sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .page-number {
+    position: absolute;
+    bottom: var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--clr-text-muted);
+    opacity: 0.45;
+    z-index: 1;
+  }
+
+  .notebook-page--left .page-number {
+    right: var(--space-6);
+  }
+  .notebook-page--right .page-number {
+    left: var(--space-6);
+  }
+
+  .notebook-spine {
+    background: linear-gradient(
+      to right,
+      rgba(90, 60, 50, 0.14),
+      rgba(70, 45, 35, 0.06) 35%,
+      rgba(70, 45, 35, 0.06) 65%,
+      rgba(90, 60, 50, 0.14)
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .spine-rings {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    justify-content: space-evenly;
+    padding: var(--space-6) 0;
+  }
+
+  .spine-ring {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid rgba(163, 126, 132, 0.38);
+    background: rgba(200, 180, 170, 0.1);
+    flex-shrink: 0;
+  }
+
+  .notebook-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-6);
+    background: linear-gradient(to right, #ede3db, #e8dcd4, #ede3db);
+    border-top: 1px solid rgba(163, 126, 132, 0.2);
+    flex-shrink: 0;
+    gap: var(--space-4);
+  }
+
+  .nav-btn {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--clr-text-muted);
+    text-decoration: none;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 32%;
+  }
+
+  .nav-btn:hover {
+    color: var(--clr-accent);
+  }
+  .nav-btn--prev:hover {
+    transform: translateX(-3px);
+  }
+  .nav-btn--next:hover {
+    transform: translateX(3px);
+  }
+
+  .nav-btn--disabled {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .nav-btn--prev {
+    text-align: left;
+  }
+  .nav-btn--next {
+    text-align: right;
+  }
+
+  .nav-center {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--clr-text-muted);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: color var(--transition-fast);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .nav-center:hover {
+    color: var(--clr-accent);
+  }
+
+  @media (max-width: 768px) {
+    .session-detail-page {
+      padding: 60px var(--space-4) var(--space-8);
+    }
+
+    .notebook {
+      max-height: none;
+    }
+
+    .notebook-pages {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto;
+    }
+
+    .notebook-page--left {
+      order: 1;
+      box-shadow: none;
+    }
+    .notebook-spine {
+      order: 2;
+      flex-direction: row;
+      height: 20px;
+      width: 100%;
+    }
+    .notebook-page--right {
+      order: 3;
+      box-shadow: none;
+      border-top: 1px solid rgba(163, 126, 132, 0.15);
+    }
+
+    .spine-rings {
+      flex-direction: row;
+      padding: 0 var(--space-6);
+      height: 100%;
+      width: 100%;
+    }
+
+    .notebook-nav {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+
+    .nav-btn {
+      max-width: 45%;
+    }
+  }
+</style>

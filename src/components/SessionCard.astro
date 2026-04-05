@@ -1,0 +1,115 @@
+---
+interface Props {
+  sessionNumber: number;
+  title: string;
+  date: string;
+  summary: string;
+  slug: string;
+}
+
+const { sessionNumber, title, date, summary, slug } = Astro.props;
+const formattedDate = new Date(date).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<a href={`/sessions/${slug}`} class="session-entry">
+  <div class="entry-meta">
+    <span class="entry-number">Session {sessionNumber}</span>
+    <span class="entry-sep">·</span>
+    <time class="entry-date" datetime={date}>{formattedDate}</time>
+  </div>
+  <h2 class="entry-title">{title}</h2>
+  <p class="entry-summary">{summary}</p>
+  <span class="entry-cta" aria-hidden="true">Read entry →</span>
+</a>
+
+<style>
+  .session-entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+    border-bottom: 1px solid rgba(163, 126, 132, 0.12);
+  }
+
+  .session-entry:last-child {
+    border-bottom: none;
+  }
+
+  .session-entry:hover {
+    background: rgba(205, 173, 171, 0.1);
+  }
+
+  .entry-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .entry-number {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+  }
+
+  .entry-sep {
+    color: var(--clr-text-muted);
+    opacity: 0.5;
+    font-size: var(--text-xs);
+  }
+
+  .entry-date {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--clr-text-muted);
+  }
+
+  .entry-title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--clr-text-primary);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+  }
+
+  .entry-summary {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--clr-text-secondary);
+    line-height: 1.75;
+    opacity: 0.9;
+  }
+
+  .entry-cta {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--clr-accent);
+    opacity: 0;
+    transform: translateX(-4px);
+    display: inline-block;
+    transition:
+      opacity var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .session-entry:hover .entry-cta {
+    opacity: 1;
+    transform: translateX(0);
+  }
+</style>

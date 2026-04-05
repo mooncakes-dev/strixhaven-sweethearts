@@ -1,0 +1,151 @@
+---
+/*
+  Each chain: a column of a given height with stars at specific positions along it.
+  Stars are overlaid absolutely so they sit ON the bead line, not below it.
+*/
+const chains = [
+  { left:  5, delay: 0,   height: 32, stars: [{ pos: 16, size: 'sm' }, { pos: 32, size: 'lg' }] },
+  { left: 13, delay: 0.4, height: 46, stars: [{ pos: 14, size: 'sm' }, { pos: 30, size: 'sm' }, { pos: 46, size: 'lg' }] },
+  { left: 23, delay: 0.8, height: 26, stars: [{ pos: 14, size: 'md' }, { pos: 26, size: 'sm' }] },
+  { left: 35, delay: 0.2, height: 55, stars: [{ pos: 14, size: 'sm' }, { pos: 34, size: 'md' }, { pos: 55, size: 'lg' }] },
+  { left: 50, delay: 0.6, height: 36, stars: [{ pos: 18, size: 'lg' }, { pos: 36, size: 'md' }] },
+  { left: 63, delay: 1.1, height: 62, stars: [{ pos: 12, size: 'sm' }, { pos: 30, size: 'sm' }, { pos: 48, size: 'lg' }, { pos: 62, size: 'md' }] },
+  { left: 74, delay: 0.3, height: 28, stars: [{ pos: 14, size: 'md' }, { pos: 28, size: 'sm' }] },
+  { left: 84, delay: 0.7, height: 50, stars: [{ pos: 16, size: 'sm' }, { pos: 36, size: 'lg' }, { pos: 50, size: 'sm' }] },
+  { left: 94, delay: 0.9, height: 34, stars: [{ pos: 16, size: 'sm' }, { pos: 34, size: 'lg' }] },
+];
+
+/*
+  Catenary arcs: quadratic bezier curves (M x1,0 Q midX,sag x2,0) rendered in SVG.
+  x values are in the same 0-100 coordinate space as chain left percentages.
+  sag is in pixels (matched to the 130px-tall viewBox).
+  vector-effect="non-scaling-stroke" keeps stroke-width consistent across the
+  non-uniform scale caused by preserveAspectRatio="none".
+*/
+const catenaries = [
+  /* first tier — adjacent chains, shallow droop */
+  { x1:  5, x2: 13, sag: 10 },
+  { x1: 13, x2: 23, sag: 12 },
+  { x1: 23, x2: 35, sag: 15 },
+  { x1: 35, x2: 50, sag: 18 },
+  { x1: 50, x2: 63, sag: 15 },
+  { x1: 63, x2: 74, sag: 12 },
+  { x1: 74, x2: 84, sag: 10 },
+  { x1: 84, x2: 94, sag: 11 },
+  /* second tier — wider spans, deeper droop */
+  { x1:  5, x2: 23, sag: 24 },
+  { x1: 23, x2: 50, sag: 30 },
+  { x1: 50, x2: 74, sag: 30 },
+  { x1: 74, x2: 94, sag: 24 },
+];
+---
+
+<div class="star-chain" aria-hidden="true">
+
+  <!-- Catenary garland arcs rendered in SVG -->
+  <svg
+    class="catenary-svg"
+    viewBox="0 0 100 130"
+    preserveAspectRatio="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    {catenaries.map((c) => (
+      <path
+        d={`M ${c.x1},0 Q ${(c.x1 + c.x2) / 2},${c.sag} ${c.x2},0`}
+        stroke="rgba(201,169,110,0.45)"
+        stroke-width="1"
+        fill="none"
+        stroke-dasharray="2,3"
+        vector-effect="non-scaling-stroke"
+      />
+    ))}
+  </svg>
+
+  <!-- Pendant chains -->
+  {chains.map((chain) => (
+    <div
+      class="pendant"
+      style={`left: ${chain.left}%; animation-delay: ${chain.delay}s;`}
+    >
+      <div class="chain-column" style={`height: ${chain.height}px;`}>
+        <div class="chain-bead-line"></div>
+        {chain.stars.map((s) => (
+          <span
+            class={`chain-star chain-star--${s.size}`}
+            style={`top: ${s.pos}px;`}
+          >✦</span>
+        ))}
+      </div>
+    </div>
+  ))}
+
+</div>
+
+<style>
+  .star-chain {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 130px;
+    pointer-events: none;
+    z-index: 10;
+    overflow: visible;
+  }
+
+  /* ── SVG catenary overlay ─────────────────────────── */
+  .catenary-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 130px;
+    overflow: visible;
+  }
+
+  /* ── Pendant ──────────────────────────────────────── */
+  .pendant {
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    animation: pendantSway 4s ease-in-out infinite;
+  }
+
+  /* ── Chain column: the beaded line with star overlays ── */
+  .chain-column {
+    position: relative;
+    width: 1px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chain-bead-line {
+    flex: 1;
+    width: 1px;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(201, 169, 110, 0.65) 0px,
+      rgba(201, 169, 110, 0.65) 2.5px,
+      transparent 2.5px,
+      transparent 6px
+    );
+  }
+
+  /* Stars sit on the bead line at their computed position */
+  .chain-star {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--clr-gold);
+    line-height: 1;
+    animation: twinkle 2.8s ease-in-out infinite;
+    filter: drop-shadow(0 0 4px rgba(201, 169, 110, 0.55));
+  }
+
+  .chain-star--sm { font-size: 10px; animation-delay: 0.3s; }
+  .chain-star--md { font-size: 14px; animation-delay: 0.7s; }
+  .chain-star--lg { font-size: 18px; animation-delay: 1.1s; }
+</style>

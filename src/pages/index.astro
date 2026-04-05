@@ -1,11 +1,97 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
+import NpcCard from "../components/NpcCard.astro";
+import StarChain from "../components/StarChain.astro";
+import FloatingParticles from "../components/FloatingParticles.astro";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const npc = {
+  name: "Elara Moonwhisper",
+  role: "Court Mage",
+  tags: ["Ally", "Magic User", "Mysterious"],
+  quote: "She has kind eyes and a very suspicious smile.",
+  slug: "elara-moonwhisper",
+};
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Strixhaven Sweethearts Diary">
+  <FloatingParticles />
+  <StarChain />
+
+  <main class="page-main">
+    <header class="page-header" style="opacity: 0;">
+      <h1 class="page-title">Strixhaven Sweethearts Diary</h1>
+      <p class="page-subtitle">A Campaign Chronicle</p>
+    </header>
+
+    <section class="npc-showcase">
+      <NpcCard
+        name={npc.name}
+        role={npc.role}
+        tags={npc.tags}
+        quote={npc.quote}
+        slug={npc.slug}
+      />
+    </section>
+  </main>
 </Layout>
+
+<style>
+  .page-main {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 150px var(--space-8) var(--space-16);
+    gap: var(--space-12);
+  }
+
+  .page-header {
+    text-align: center;
+    will-change: opacity, transform;
+  }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
+    font-weight: 300;
+    font-style: italic;
+    color: var(--clr-text-primary);
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 12px rgba(131, 104, 113, 0.18);
+  }
+
+  .page-subtitle {
+    margin-top: var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--clr-text-muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .npc-showcase {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-8);
+  }
+</style>
+
+<script>
+  import anime from "animejs";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    anime({
+      targets: ".page-header",
+      opacity: [0, 1],
+      translateY: [-18, 0],
+      duration: 800,
+      easing: "easeOutExpo",
+      delay: 100,
+    });
+  });
+</script>

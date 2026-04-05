@@ -1,0 +1,84 @@
+---
+/* Hardcoded particles — positions and timing chosen for good visual spread */
+const hearts = [
+  { left: 8,  delay: 0,    duration: 12, drift:  22, size: 13 },
+  { left: 18, delay: 3.5,  duration: 10, drift: -16, size: 10 },
+  { left: 30, delay: 7,    duration: 14, drift:  28, size: 16 },
+  { left: 45, delay: 1.5,  duration: 11, drift: -20, size: 11 },
+  { left: 58, delay: 5,    duration: 13, drift:  18, size: 14 },
+  { left: 70, delay: 8.5,  duration: 10, drift: -24, size: 10 },
+  { left: 82, delay: 2,    duration: 15, drift:  14, size: 17 },
+  { left: 92, delay: 6,    duration: 12, drift: -12, size: 12 },
+];
+
+const butterflies = [
+  { left: 12, delay: 2,   duration: 16, drift:  18 },
+  { left: 35, delay: 6,   duration: 18, drift: -14 },
+  { left: 55, delay: 0.5, duration: 15, drift:  22 },
+  { left: 72, delay: 9,   duration: 17, drift: -18 },
+  { left: 88, delay: 4,   duration: 16, drift:  12 },
+];
+---
+
+<div class="particles" aria-hidden="true">
+  {hearts.map((h) => (
+    <span
+      class="particle particle--heart"
+      style={`left: ${h.left}%; animation-delay: ${h.delay}s; animation-duration: ${h.duration}s; --drift: ${h.drift}px; font-size: ${h.size}px;`}
+    >♥</span>
+  ))}
+
+  {butterflies.map((b) => (
+    <span
+      class="particle particle--butterfly"
+      style={`left: ${b.left}%; animation-delay: ${b.delay}s; animation-duration: ${b.duration}s; --drift: ${b.drift}px;`}
+    >
+      <svg class="butterfly-svg" viewBox="0 0 32 24" width="22" height="17" aria-hidden="true">
+        <!-- upper wings -->
+        <ellipse cx="10" cy="9"  rx="9"  ry="6"  fill="#CDADAB" opacity="0.55"/>
+        <ellipse cx="22" cy="9"  rx="9"  ry="6"  fill="#CDADAB" opacity="0.55"/>
+        <!-- lower wings -->
+        <ellipse cx="9"  cy="17" rx="5.5" ry="3.5" fill="#A37E84" opacity="0.38"/>
+        <ellipse cx="23" cy="17" rx="5.5" ry="3.5" fill="#A37E84" opacity="0.38"/>
+        <!-- body -->
+        <ellipse cx="16" cy="13" rx="1.5" ry="6" fill="#836871" opacity="0.7"/>
+      </svg>
+    </span>
+  ))}
+</div>
+
+<style>
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .particle {
+    position: absolute;
+    bottom: -10%;
+    opacity: 0;
+    animation-fill-mode: both;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+
+  .particle--heart {
+    color: #C9A0A8;
+    animation-name: floatHeart;
+    filter: blur(0.3px);
+  }
+
+  .particle--butterfly {
+    animation-name: floatButterfly;
+  }
+
+  .butterfly-svg {
+    animation: wingFlap 0.45s ease-in-out infinite alternate;
+    transform-origin: center;
+    display: block;
+    filter: blur(0.2px);
+  }
+</style>

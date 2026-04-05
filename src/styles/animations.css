@@ -1,0 +1,100 @@
+/* ─── Floating Heart ─────────────────────────────────────────────────────── */
+@keyframes floatHeart {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  8%  { opacity: 0.55; }
+  40% {
+    transform: translateY(-38vh) translateX(var(--drift, 18px)) scale(1.1);
+    opacity: 0.4;
+  }
+  85% { opacity: 0.08; }
+  100% {
+    transform: translateY(-80vh) translateX(calc(var(--drift, 18px) * 1.6)) scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* ─── Floating Butterfly ─────────────────────────────────────────────────── */
+@keyframes floatButterfly {
+  0%   { transform: translateY(0)    translateX(0)   rotate(0deg);  opacity: 0;    }
+  8%   {                                                              opacity: 0.45; }
+  25%  { transform: translateY(-18vh) translateX(12px) rotate(6deg);               }
+  55%  { transform: translateY(-45vh) translateX(-8px) rotate(-5deg);              }
+  85%  {                                                              opacity: 0.08; }
+  100% { transform: translateY(-78vh) translateX(var(--drift, 10px)) rotate(0deg); opacity: 0; }
+}
+
+/* ─── Wing Flap ──────────────────────────────────────────────────────────── */
+@keyframes wingFlap {
+  0%, 100% { transform: scaleX(1);   }
+  50%       { transform: scaleX(0.2); }
+}
+
+/* ─── Star Sway ──────────────────────────────────────────────────────────── */
+@keyframes starSway {
+  0%, 100% { transform: rotate(-5deg); }
+  50%       { transform: rotate(5deg);  }
+}
+
+/* ─── Gold Shimmer ───────────────────────────────────────────────────────── */
+@keyframes goldShimmer {
+  0%   { background-position: -150% center; }
+  100% { background-position: 250% center;  }
+}
+
+/* ─── Soft Pulse ─────────────────────────────────────────────────────────── */
+@keyframes softPulse {
+  0%, 100% { opacity: 0.65; transform: scale(1);    }
+  50%       { opacity: 1;    transform: scale(1.08); }
+}
+
+/* ─── Twinkle ────────────────────────────────────────────────────────────── */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50%       { opacity: 1;    transform: scale(1.15); }
+}
+
+/* ─── Session Border Glow (pulses on hover, no movement) ────────────────── */
+@keyframes sessionBorderPulse {
+  0%, 100% {
+    border-color: rgba(163, 126, 132, 0.22);
+    box-shadow:
+      0 0 0   0   rgba(201, 169, 110, 0),
+      0 0 0   0   rgba(201, 169, 110, 0);
+  }
+  50% {
+    border-color: rgba(201, 169, 110, 0.7);
+    box-shadow:
+      0 0 18px 5px rgba(201, 169, 110, 0.28),
+      0 0 36px 8px rgba(201, 169, 110, 0.10);
+  }
+}
+
+/* ─── Chain Sway (whole pendant unit) ───────────────────────────────────── */
+@keyframes pendantSway {
+  0%, 100% { transform: rotate(-4deg); transform-origin: top center; }
+  50%       { transform: rotate(4deg);  transform-origin: top center; }
+}
+
+/* ─── Session Page Flip (View Transition) ────────────────────────────────── */
+@keyframes pageFlipOut {
+  from { transform: perspective(1400px) rotateY(0deg);   opacity: 1; }
+  to   { transform: perspective(1400px) rotateY(-90deg); opacity: 0; }
+}
+
+@keyframes pageFlipIn {
+  from { transform: perspective(1400px) rotateY(90deg);  opacity: 0; }
+  to   { transform: perspective(1400px) rotateY(0deg);   opacity: 1; }
+}
+
+::view-transition-old(session-notebook) {
+  animation: pageFlipOut 0.32s ease-in both;
+  transform-origin: right center;
+}
+
+::view-transition-new(session-notebook) {
+  animation: pageFlipIn 0.32s ease-out 0.28s both;
+  transform-origin: left center;
+}

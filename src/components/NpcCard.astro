@@ -1,0 +1,218 @@
+---
+interface Props {
+  name: string;
+  role: string;
+  tags: string[];
+  quote: string;
+  slug: string;
+  imageSrc?: string;
+}
+
+const { name, role, tags, quote, slug, imageSrc } = Astro.props;
+---
+
+<article class="npc-card" style="opacity: 0; transform: translateY(40px);">
+  <!-- Gold corner ornaments -->
+  <div class="card-corner card-corner--tl"></div>
+  <div class="card-corner card-corner--tr"></div>
+  <div class="card-corner card-corner--bl"></div>
+  <div class="card-corner card-corner--br"></div>
+
+  <!-- Photo section — transition:name links this to the dossier portrait -->
+  <div class="card-photo-area" transition:name={`npc-photo-${slug}`}>
+    <div class="paperclip" aria-hidden="true">
+      <svg width="18" height="56" viewBox="0 0 18 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id={`clip-metal-${slug}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stop-color="#A8A4B8"/>
+            <stop offset="40%"  stop-color="#DDDAE8"/>
+            <stop offset="72%"  stop-color="#B4B0C4"/>
+            <stop offset="100%" stop-color="#C8C4D0"/>
+          </linearGradient>
+        </defs>
+        <rect x="1.5" y="1.5" width="15" height="53" rx="7.5"
+              fill="none" stroke={`url(#clip-metal-${slug})`} stroke-width="2.5"/>
+        <rect x="5.5" y="7"   width="7"  height="38" rx="3.5"
+              fill="none" stroke={`url(#clip-metal-${slug})`} stroke-width="2"/>
+      </svg>
+    </div>
+
+    {imageSrc
+      ? <img class="card-photo" src={imageSrc} alt={`Portrait of ${name}`} />
+      : (
+        <div class="card-photo card-photo--placeholder" aria-label={`Portrait placeholder for ${name}`}>
+          <div class="placeholder-silhouette"></div>
+        </div>
+      )
+    }
+  </div>
+
+  <div class="card-body">
+    <div class="ornament-divider">
+      <span class="ornament-divider__line"></span>
+      <span class="ornament-divider__glyph">✦</span>
+      <span class="ornament-divider__line"></span>
+    </div>
+
+    <h2 class="card-name" transition:name={`npc-name-${slug}`}>{name}</h2>
+    <p class="card-role">{role}</p>
+
+    <div class="card-tags">
+      {tags.map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+
+    <blockquote class="card-quote">
+      <span class="quote-mark">"</span>{quote}<span class="quote-mark">"</span>
+    </blockquote>
+
+    <div class="card-footer">
+      <a href={`/npcs/${slug}`} class="btn-glass">View profile ›</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .npc-card {
+    position: relative;
+    width: 320px;
+    background: linear-gradient(158deg, #ffffff 0%, #fdfaf8 55%, #faf4f0 100%);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--clr-border);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-6) var(--space-6) var(--space-8);
+    transition: box-shadow var(--transition-base), transform var(--transition-bounce);
+    will-change: transform, opacity;
+  }
+
+  .npc-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-4px);
+  }
+
+  .card-photo-area {
+    position: relative;
+    margin-bottom: var(--space-5);
+  }
+
+  .paperclip {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.12));
+  }
+
+  .card-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    border: 6px solid #ffffff;
+    border-bottom-width: 20px;
+    box-shadow: var(--shadow-float);
+    transform: rotate(-1.2deg);
+    object-fit: cover;
+    display: block;
+  }
+
+  .card-photo--placeholder {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: linear-gradient(148deg, #E8D5C4 0%, #CDADAB 50%, #A37E84 100%);
+    overflow: hidden;
+  }
+
+  .placeholder-silhouette {
+    width: 55%;
+    aspect-ratio: 1 / 1.6;
+    background: rgba(131, 104, 113, 0.22);
+    border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+    position: relative;
+    bottom: 0;
+  }
+
+  .placeholder-silhouette::before {
+    content: '';
+    position: absolute;
+    top: -32%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 52%;
+    aspect-ratio: 1;
+    background: rgba(131, 104, 113, 0.3);
+    border-radius: 50%;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    text-align: center;
+  }
+
+  .card-name {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--clr-text-primary);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+  }
+
+  .card-role {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--clr-text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .card-quote {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--clr-text-secondary);
+    line-height: 1.6;
+    padding: 0 var(--space-2);
+  }
+
+  .quote-mark {
+    font-size: var(--text-2xl);
+    color: var(--clr-accent-soft);
+    vertical-align: -0.1em;
+    font-style: normal;
+  }
+
+  .card-footer {
+    padding-top: var(--space-2);
+  }
+</style>
+
+<script>
+  import anime from 'animejs';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    anime({
+      targets: '.npc-card',
+      opacity: [0, 1],
+      translateY: [40, 0],
+      scale: [0.97, 1],
+      duration: 950,
+      easing: 'easeOutExpo',
+      delay: anime.stagger(120, { start: 450 }),
+    });
+  });
+</script>

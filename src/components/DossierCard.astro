@@ -1,0 +1,393 @@
+---
+interface Props {
+  name: string;
+  role: string;
+  tags: string[];
+  slug: string;
+  imageSrc?: string;
+}
+
+const { name, role, tags, slug, imageSrc } = Astro.props;
+---
+
+<div class="dossier-wrapper">
+  <!-- Bookmark tabs — protrude from the right edge of the card -->
+  <div class="tab-strip" role="tablist" aria-label="Dossier sections">
+    <button
+      class="tab-btn is-active"
+      data-tab="info"
+      id="tab-info"
+      role="tab"
+      aria-selected="true"
+      aria-controls="panel-info"
+    >
+      <span class="tab-icon">✦</span>
+      <span class="tab-label">Info</span>
+    </button>
+    <button
+      class="tab-btn"
+      data-tab="rel"
+      id="tab-rel"
+      role="tab"
+      aria-selected="false"
+      aria-controls="panel-rel"
+    >
+      <span class="tab-icon">♥</span>
+      <span class="tab-label">Social</span>
+    </button>
+  </div>
+
+  <!-- Card -->
+  <div class="dossier-panel">
+    <div class="card-corner card-corner--tl"></div>
+    <div class="card-corner card-corner--tr"></div>
+    <div class="card-corner card-corner--bl"></div>
+    <div class="card-corner card-corner--br"></div>
+
+    <a href="/" class="dossier-back">← Back</a>
+
+    <!-- Portrait (mobile only) -->
+    <div class="portrait-mobile" aria-hidden="true">
+      {
+        imageSrc ? (
+          <img
+            class="portrait-mobile__img"
+            src={imageSrc}
+            alt={`Portrait of ${name}`}
+          />
+        ) : (
+          <div class="portrait-mobile__placeholder">
+            <div class="portrait-silhouette" />
+          </div>
+        )
+      }
+    </div>
+
+    <header class="dossier-header">
+      <h1 class="dossier-name" transition:name={`npc-name-${slug}`}>{name}</h1>
+      <p class="dossier-role">{role}</p>
+      <div class="dossier-tags">
+        {tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+    </header>
+
+    <div class="ornament-divider">
+      <span class="ornament-divider__line"></span>
+      <span class="ornament-divider__glyph">✦</span>
+      <span class="ornament-divider__line"></span>
+    </div>
+
+    <div
+      id="panel-info"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-info"
+    >
+      <slot name="info" />
+    </div>
+
+    <div
+      id="panel-rel"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-rel"
+      style="display:none"
+    >
+      <slot name="rel" />
+    </div>
+  </div>
+</div>
+
+<script>
+  const tabBtns = document.querySelectorAll<HTMLButtonElement>(".tab-btn");
+  const tabPanels = document.querySelectorAll<HTMLElement>(".tab-panel");
+  const panel = document.querySelector<HTMLElement>(".dossier-panel");
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+
+      tabBtns.forEach((b) => {
+        b.classList.toggle("is-active", b === btn);
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+      });
+
+      tabPanels.forEach((p) => {
+        if (p.id === `panel-${target}`) {
+          p.style.display = "";
+          p.classList.add("is-entering");
+          p.addEventListener(
+            "animationend",
+            () => p.classList.remove("is-entering"),
+            { once: true },
+          );
+        } else {
+          p.style.display = "none";
+        }
+      });
+
+      panel?.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+</script>
+
+<style>
+  .dossier-wrapper {
+    position: relative;
+  }
+
+  .tab-strip {
+    position: absolute;
+    right: -38px;
+    top: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 10;
+  }
+
+  .tab-btn {
+    position: relative;
+    width: 42px;
+    min-height: 74px;
+    margin-left: -2px;
+
+    border: 1px solid var(--clr-border);
+    border-left: none;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+
+    background: linear-gradient(to right, #f3ebe5, #ede3db);
+    box-shadow: 2px 1px 8px rgba(131, 104, 113, 0.14);
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-2);
+
+    transition:
+      background var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .tab-btn:hover:not(.is-active) {
+    background: linear-gradient(to right, #f8f0ea, #f3e9e2);
+    box-shadow: 3px 2px 10px rgba(131, 104, 113, 0.2);
+  }
+
+  .tab-btn.is-active {
+    background: linear-gradient(to right, #fdfaf8, #fdfaf8);
+    box-shadow: 3px 2px 10px rgba(131, 104, 113, 0.18);
+    z-index: 11;
+  }
+
+  .tab-icon {
+    font-size: 13px;
+    line-height: 1;
+    color: var(--clr-accent-soft);
+    transition: color var(--transition-fast);
+  }
+
+  .tab-btn.is-active .tab-icon {
+    color: var(--clr-accent);
+  }
+
+  .tab-label {
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+    font-family: var(--font-body);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--clr-text-muted);
+    opacity: 0.75;
+    transition:
+      opacity var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .tab-btn.is-active .tab-label {
+    opacity: 1;
+    color: var(--clr-accent);
+  }
+
+  .dossier-panel {
+    position: relative;
+    background: linear-gradient(158deg, #ffffff 0%, #fdfaf8 55%, #faf4f0 100%);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--clr-border);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-10) var(--space-8) var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--clr-accent-soft) transparent;
+  }
+
+  .dossier-panel::-webkit-scrollbar {
+    width: 4px;
+  }
+  .dossier-panel::-webkit-scrollbar-track {
+    background: rgba(205, 173, 171, 0.12);
+    border-radius: var(--radius-full);
+    margin: 20px;
+  }
+  .dossier-panel::-webkit-scrollbar-thumb {
+    background: var(--clr-accent-soft);
+    border-radius: var(--radius-full);
+  }
+  .dossier-panel::-webkit-scrollbar-thumb:hover {
+    background: var(--clr-mountbatten-pink);
+  }
+
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  @keyframes tabFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .tab-panel.is-entering {
+    animation: tabFadeIn 0.3s ease-out both;
+  }
+
+  .dossier-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--clr-text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    align-self: flex-start;
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .dossier-back:hover {
+    color: var(--clr-accent);
+    transform: translateX(-3px);
+  }
+
+  .dossier-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .dossier-name {
+    font-family: var(--font-display);
+    font-size: var(--text-4xl);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--clr-text-primary);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+  }
+
+  .dossier-role {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--clr-text-muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .dossier-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .portrait-mobile {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .portrait-mobile {
+      display: block;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 3 / 2;
+      background: linear-gradient(
+        160deg,
+        #e8d5c4 0%,
+        #cdadab 45%,
+        #a37e84 100%
+      );
+      margin-bottom: var(--space-2);
+    }
+
+    .portrait-mobile__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .portrait-mobile__placeholder {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-strip {
+      position: static;
+      flex-direction: row;
+      justify-content: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+
+    .tab-btn {
+      width: auto;
+      min-height: auto;
+      height: 34px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--clr-border);
+      padding: 0 var(--space-4);
+      flex-direction: row;
+      gap: var(--space-2);
+      margin-left: 0;
+      box-shadow: var(--shadow-float);
+    }
+
+    .tab-btn.is-active {
+      background: linear-gradient(158deg, #ffffff, #fdfaf8);
+      border-color: var(--clr-accent-soft);
+    }
+
+    .tab-icon {
+      font-size: 12px;
+    }
+
+    .tab-label {
+      writing-mode: horizontal-tb;
+      transform: none;
+      font-size: var(--text-xs);
+    }
+  }
+</style>
